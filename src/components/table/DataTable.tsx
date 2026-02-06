@@ -148,6 +148,34 @@ export function DataTable({
     []
   );
 
+  const lastRow = rows.length > 0 ? rows[rows.length - 1] : null;
+  const phantomPredicted = predictNextRowFromLastRow(lastRow);
+  const phantomDisplayId = nextRowDisplayId(lastRow);
+
+  const handlePhantomClick = useCallback(() => {
+    if (!onAddRow) return;
+    onAddRow(phantomPredicted);
+  }, [onAddRow, phantomPredicted]);
+
+  const handleExitReview = useCallback(() => {
+    setFixedRowIndices(null);
+    setFocusMode(null);
+  }, [setFocusMode]);
+
+  const handleFixAll = useCallback(() => {
+    if (!onFixAllInFocusMode || focusMode === null) return;
+    const indices = visibleRowsWithIndex.map(({ originalIndex }) => originalIndex);
+    onFixAllInFocusMode(focusMode, indices);
+    setFixedRowIndices(indices);
+  }, [onFixAllInFocusMode, focusMode, visibleRowsWithIndex]);
+
+  const isResolved = fixedRowIndices != null && fixedRowIndices.length > 0;
+
+  // -------------------------------------------------------------------------
+  // All hooks must be declared above. No useState/useEffect/useCallback/useMemo
+  // or other hooks below this line. Early returns only, then final JSX.
+  // -------------------------------------------------------------------------
+
   const renderDataCell = (row: TableRow, rowIndex: number, col: TableColumn) => {
     const value = row[col];
     const key = getDiffKey(rowIndex, col);
@@ -213,30 +241,8 @@ export function DataTable({
     );
   };
 
+  // Early return: must be after all hooks (see comment above).
   if (spreadsheetMode) {
-    const lastRow = rows.length > 0 ? rows[rows.length - 1] : null;
-    const phantomPredicted = predictNextRowFromLastRow(lastRow);
-    const phantomDisplayId = nextRowDisplayId(lastRow);
-
-    const handlePhantomClick = useCallback(() => {
-      if (!onAddRow) return;
-      onAddRow(phantomPredicted);
-    }, [onAddRow, phantomPredicted]);
-
-    const handleExitReview = useCallback(() => {
-      setFixedRowIndices(null);
-      setFocusMode(null);
-    }, [setFocusMode]);
-
-    const handleFixAll = useCallback(() => {
-      if (!onFixAllInFocusMode || focusMode === null) return;
-      const indices = visibleRowsWithIndex.map(({ originalIndex }) => originalIndex);
-      onFixAllInFocusMode(focusMode, indices);
-      setFixedRowIndices(indices);
-    }, [onFixAllInFocusMode, focusMode, visibleRowsWithIndex]);
-
-    const isResolved = fixedRowIndices != null && fixedRowIndices.length > 0;
-
     return (
       <table className="w-full min-w-max border-collapse text-left">
         <thead>
